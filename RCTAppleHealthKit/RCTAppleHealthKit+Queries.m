@@ -274,6 +274,8 @@
                         [elem setValue:metadata forKey:kMetadataKey];
                     }
 
+                    [elem addEntriesFromDictionary:[RCTAppleHealthKit provenanceForSample:sample fallbackDevice:nil]];
+
                     [data addObject:elem];
                 }
 

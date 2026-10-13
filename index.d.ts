@@ -495,11 +495,42 @@ declare module 'react-native-health' {
     [key: string]: string | number | boolean | undefined
   }
 
-  export interface HealthValue extends BaseValue {
+  /** HKDevice fields; only keys with a non-nil native value are present. */
+  export interface HealthSampleDevice {
+    name?: string
+    manufacturer?: string
+    model?: string
+    hardwareVersion?: string
+    softwareVersion?: string
+    localIdentifier?: string
+    udiDeviceIdentifier?: string
+  }
+
+  /** Provenance exported for quantity samples and blood pressure correlations. */
+  export interface SampleProvenance {
+    /** Source (app) name, from sourceRevision.source.name */
+    sourceName?: string
+    /** Source bundle identifier, from sourceRevision.source.bundleIdentifier */
+    sourceId?: string
+    /** sourceRevision.version */
+    sourceVersion?: string
+    /** sourceRevision.productType, e.g. "iPhone15,2" */
+    sourceProductType?: string
+    /** sourceRevision.operatingSystemVersion as "major.minor.patch" */
+    sourceOSVersion?: string
+    /**
+     * HKDevice that produced the sample; omitted when unknown.
+     * Note: getSamples (generic sample path) exports `device` as a plain
+     * productType/device-name string instead.
+     */
+    device?: HealthSampleDevice | string
+  }
+
+  export interface HealthValue extends BaseValue, SampleProvenance {
     value: number
   }
 
-  export interface BloodPressureSampleValue extends BaseValue {
+  export interface BloodPressureSampleValue extends BaseValue, SampleProvenance {
     bloodPressureSystolicValue: number
     bloodPressureDiastolicValue: number
   }
