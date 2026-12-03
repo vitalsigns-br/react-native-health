@@ -380,12 +380,37 @@
                 HKQuantitySample *bloodPressureSystolicValue = [bloodPressureValues objectsForType:systolicType].anyObject;
                 HKQuantitySample *bloodPressureDiastolicValue = [bloodPressureValues objectsForType:diastolicType].anyObject;
 
-                NSDictionary *elem = @{
+                NSMutableDictionary *elem = [NSMutableDictionary dictionaryWithDictionary:@{
                                        @"bloodPressureSystolicValue" : @([bloodPressureSystolicValue.quantity doubleValueForUnit:unit]),
                                        @"bloodPressureDiastolicValue" : @([bloodPressureDiastolicValue.quantity doubleValueForUnit:unit]),
                                        @"startDate" : [sample valueForKey:@"startDate"],
                                        @"endDate" : [sample valueForKey:@"endDate"],
-                                      };
+                                      }];
+
+                // Provenance of the correlation (nil-safe: never put nil in a literal).
+                if (bloodPressureValues != nil) {
+                    NSString *correlationId = [[bloodPressureValues UUID] UUIDString];
+                    if (correlationId != nil) {
+                        elem[@"id"] = correlationId;
+                    }
+                    HKSource *source = [[bloodPressureValues sourceRevision] source];
+                    if (source.name != nil) {
+                        elem[@"sourceName"] = source.name;
+                    }
+                    if (source.bundleIdentifier != nil) {
+                        elem[@"sourceId"] = source.bundleIdentifier;
+                    }
+                    NSDictionary *metadata = [bloodPressureValues metadata];
+                    if (metadata) {
+                        [elem setValue:metadata forKey:kMetadataKey];
+                    }
+                    HKDevice *fallbackDevice = bloodPressureSystolicValue.device;
+                    if (fallbackDevice == nil) {
+                        fallbackDevice = bloodPressureDiastolicValue.device;
+                    }
+                    [elem addEntriesFromDictionary:[RCTAppleHealthKit provenanceForSample:bloodPressureValues
+                                                                          fallbackDevice:fallbackDevice]];
+                }
 
                 [data addObject:elem];
             }

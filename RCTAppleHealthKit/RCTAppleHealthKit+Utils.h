@@ -40,5 +40,6 @@ extern NSString * const kMetadataKey;
 + (NSArray *)formatWorkoutEvents:(NSArray *)workoutEvents;
 + (NSMutableArray *)reverseNSMutableArray:(NSMutableArray *)array;
 + (NSString*) stringForHKWorkoutActivityType:(int) enumValue;
++ (NSDictionary *)provenanceForSample:(HKSample *)sample fallbackDevice:(HKDevice *)fallbackDevice;
 
 @end

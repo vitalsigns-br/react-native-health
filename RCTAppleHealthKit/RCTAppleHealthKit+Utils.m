@@ -629,4 +629,56 @@ NSString * const kMetadataKey = @"metadata";
     }
 }
 
+/// Provenance keys for a sample: sourceVersion, sourceProductType, sourceOSVersion
+/// and a `device` object (only non-nil fields; omitted when no device is known).
+/// Never inserts nil into a collection. `fallbackDevice` is used when sample.device is nil.
++ (NSDictionary *)provenanceForSample:(HKSample *)sample fallbackDevice:(HKDevice *)fallbackDevice
+{
+    NSMutableDictionary *result = [NSMutableDictionary dictionary];
+    if (sample == nil) {
+        return result;
+    }
+
+    HKSourceRevision *revision = [sample sourceRevision];
+    if (revision != nil) {
+        NSString *version = [revision version];
+        if (version != nil) {
+            result[@"sourceVersion"] = version;
+        }
+        if (@available(iOS 11.0, *)) {
+            NSString *productType = [revision productType];
+            if (productType != nil) {
+                result[@"sourceProductType"] = productType;
+            }
+            NSOperatingSystemVersion os = [revision operatingSystemVersion];
+            if (os.majorVersion > 0 || os.minorVersion > 0 || os.patchVersion > 0) {
+                result[@"sourceOSVersion"] = [NSString stringWithFormat:@"%ld.%ld.%ld",
+                                              (long)os.majorVersion,
+                                              (long)os.minorVersion,
+                                              (long)os.patchVersion];
+            }
+        }
+    }
+
+    HKDevice *device = [sample device];
+    if (device == nil) {
+        device = fallbackDevice;
+    }
+    if (device != nil) {
+        NSMutableDictionary *deviceDict = [NSMutableDictionary dictionary];
+        if (device.name != nil) { deviceDict[@"name"] = device.name; }
+        if (device.manufacturer != nil) { deviceDict[@"manufacturer"] = device.manufacturer; }
+        if (device.model != nil) { deviceDict[@"model"] = device.model; }
+        if (device.hardwareVersion != nil) { deviceDict[@"hardwareVersion"] = device.hardwareVersion; }
+        if (device.softwareVersion != nil) { deviceDict[@"softwareVersion"] = device.softwareVersion; }
+        if (device.localIdentifier != nil) { deviceDict[@"localIdentifier"] = device.localIdentifier; }
+        if (device.UDIDeviceIdentifier != nil) { deviceDict[@"udiDeviceIdentifier"] = device.UDIDeviceIdentifier; }
+        if (deviceDict.count > 0) {
+            result[@"device"] = deviceDict;
+        }
+    }
+
+    return result;
+}
+
 @end
